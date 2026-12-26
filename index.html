@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2a63">
 <title>حسن إبراهيم | Hassan Ibrahim</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--ink:#1d2440;--mute:#5a6380;--paper:#f3f5fa;--card:#fff;--line:#d9deea;--navy:#1b2a63;
 --fixed:#59627a;--appt:#2457d6;--task:#a86400;--centre:#4f1f6e;--ok:#0f7350;--bad:#bb2d24;color-scheme:light}
@@ -102,6 +102,12 @@ img.logo{border:1px solid var(--line)}
 <input type="file" id="pick" hidden>
 
 <script>
+/* if anything stops the app from starting, show the reason instead of a blank screen */
+(function(){function show(m){var w=document.getElementById('welcome');if(w&&!w.firstChild){w.style.direction='ltr';w.textContent='Error: '+m}}
+window.addEventListener('error',function(e){show(e.message+' (line '+e.lineno+':'+e.colno+')')});
+window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&e.reason.stack||e.reason))})})();
+</script>
+<script>
 'use strict';
 /* ---------- basics ---------- */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -131,4 +137,434 @@ const LISTS={
 session:{skills:['تنمية مهارات','Skills development'],ld:['صعوبات تعلم','Learning difficulties'],speech:['تخاطب','Speech'],opt:['OPT','OPT'],assess:['تقييم','Assessment'],behav:['تعديل سلوك','Behaviour modification'],parent:['إرشاد أسري','Parent guidance'],follow:['متابعة','Follow-up']},
 need:{ld:['صعوبات تعلم','Learning difficulties'],autism:['طيف التوحد','Autism spectrum'],adhd:['فرط حركة وتشتت انتباه','ADHD'],id:['إعاقة ذهنية','Intellectual disability'],down:['متلازمة داون','Down syndrome'],lang:['تأخر لغوي','Language delay'],cp:['شلل دماغي','Cerebral palsy']},
 spec:{skills:['تنمية مهارات','Skills development'],speech:['تخاطب','Speech'],opt:['OPT','OPT']},
-branch:{helio:['مصر الجديدة','Helio
+branch:{helio:['مصر الجديدة','Heliopolis'],newcairo:['القاهرة الجديدة','New Cairo']},
+report:{final:['تقرير نهائي','Final report'],prog:['برنامج','Programme'],assess:['تقرير تقييم','Assessment report'],progress:['تقرير متابعة','Progress report'],iep:['خطة تربوية فردية','Individual education plan']},
+fixed:{work:['دوام عمل','Work shift'],centre:['دوام المركز','Centre shift'],study:['دراسة','Study'],family:['وقت الأسرة','Family time'],rest:['راحة','Break'],meet:['اجتماع ثابت','Regular meeting']},
+task:{report:['كتابة تقرير','Write report'],prog:['إعداد برنامج','Prepare programme'],call:['اتصال بولي أمر','Call a parent'],mat:['تجهيز أدوات','Prepare materials'],admin:['أعمال إدارية','Admin work']},
+ctask:{report:['كتابة تقرير','Write report'],prog:['إعداد برنامج','Prepare programme'],assess:['تقييم طفل','Assess a child'],sup:['جلسة إشراف','Supervision meeting'],parent:['مقابلة ولي أمر','Parent meeting']},
+place:{home:['منزل الطفل',"Child's home"],centre:['المركز','Centre'],school:['المدرسة','School'],online:['أونلاين','Online']},
+to:{parent:['ولي الأمر','Parent'],school:['المدرسة','School'],centre:['المركز','Centre'],doctor:['الطبيب','Doctor']},
+status:{planned:['مؤكد','Confirmed'],done:['تمت','Done'],cancelled:['ملغي','Cancelled']},
+repeat:{none:['لا يتكرر','Does not repeat'],daily:['يوميًا','Every day'],weekly:['أيام محددة أسبوعيًا','Chosen days weekly']},
+cur:{EGP:['ج.م','EGP'],SAR:['ر.س','SAR'],AED:['د.إ','AED'],KWD:['د.ك','KWD'],USD:['دولار','USD']},
+dur:{},travel:{0:['بدون انتقال','No travel']},remind:{0:['بدون تنبيه','No alert']}};
+const NUM=['dur','travel','remind'],CLOSED=['status','repeat'];
+const minT=n=>[n+' دقيقة',n+' min'];
+[30,45,60,90,120,180,240,480].forEach(n=>LISTS.dur[n]=minT(n));
+[10,15,20,30,45,60].forEach(n=>LISTS.travel[n]=minT(n));
+[10,15,30,60,120].forEach(n=>LISTS.remind[n]=minT(n));
+const pair=(l,v)=>v===''||v==null?['','']:LISTS[l][v]||(NUM.includes(l)?minT(v):[v,v]);
+const term=(l,v)=>pair(l,v)[lang==='ar'?0:1];
+const both=(l,v)=>pair(l,v).join(' ');
+
+/* ---------- names: Arabic <-> English ---------- */
+const norm=s=>String(s??'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+ .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const PAIRS='أحمد:Ahmed,محمد:Mohamed,محمود:Mahmoud,مصطفى:Mostafa,حسن:Hassan,حسين:Hussein,إبراهيم:Ibrahim,علي:Ali,عمر:Omar,عمرو:Amr,يوسف:Youssef,ياسين:Yassin,آدم:Adam,كريم:Karim,خالد:Khaled,طارق:Tarek,سامي:Sami,سمير:Samir,هاني:Hany,وليد:Walid,زياد:Ziad,مالك:Malek,حمزة:Hamza,سيف:Seif,عبدالله:Abdullah,عبدالرحمن:Abdelrahman,إسلام:Islam,أيمن:Ayman,أشرف:Ashraf,سعيد:Said,سيد:Sayed,جمال:Gamal,كمال:Kamal,عادل:Adel,ماجد:Maged,مروان:Marwan,نور:Nour,مريم:Mariam,فاطمة:Fatma,عائشة:Aisha,سارة:Sara,سلمى:Salma,ملك:Malak,جنى:Jana,ليلى:Laila,هنا:Hana,منى:Mona,نادية:Nadia,ندى:Nada,هدى:Hoda,ياسمين:Yasmine,رنا:Rana,ريم:Reem,دينا:Dina,إيمان:Eman,أميرة:Amira,شيماء:Shaimaa,زينب:Zeinab,خديجة:Khadija,حبيبة:Habiba,فريدة:Farida,لؤي:Loay,تامر:Tamer,شريف:Sherif,ناصر:Nasser,صلاح:Salah,فؤاد:Fouad,رضا:Reda,شهد:Shahd,آلاء:Alaa,ميري:Mery'.split(',').map(x=>x.split(':'));
+const A2E=new Map(PAIRS.map(([a,e])=>[norm(a),e])),E2A=new Map(PAIRS.map(([a,e])=>[e.toLowerCase(),a]));
+const LA={'ا':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'o','ي':'i','ء':'','ئ':'e','ؤ':'o'};
+const EL=[['kh','خ'],['sh','ش'],['gh','غ'],['th','ث'],['ou','و'],['oo','و'],['ee','ي'],['aa','ا'],['a','ا'],['b','ب'],['c','ك'],['d','د'],['e',''],['f','ف'],['g','ج'],['h','ه'],['i','ي'],['j','ج'],['k','ك'],['l','ل'],['m','م'],['n','ن'],['o','و'],['p','ب'],['q','ق'],['r','ر'],['s','س'],['t','ت'],['u','و'],['v','ف'],['w','و'],['x','كس'],['y','ي'],['z','ز']];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const toEn=s=>s.trim().split(/\s+/).map(w=>{const n=norm(w);if(A2E.has(n))return A2E.get(n);const al=n.startsWith('ال')&&n.length>4;
+ return(al?'El-':'')+cap([...(al?n.slice(2):n)].map(c=>LA[c]??c).join(''))}).join(' ');
+const toAr=s=>s.trim().split(/\s+/).map(w=>{let x=w.toLowerCase();if(E2A.has(x))return E2A.get(x);let o='';
+ while(x){const m=EL.find(([k])=>x.startsWith(k));o+=m?m[1]:x[0];x=x.slice(m?m[0].length:1)}return o}).join(' ');
+const isAr=s=>/[\u0600-\u06FF]/.test(s);
+const mkName=s=>isAr(s)?{nameAr:s,nameEn:toEn(s)}:{nameAr:toAr(s),nameEn:s};
+const nm=o=>o?((lang==='ar'?o.nameAr||o.nameEn:o.nameEn||o.nameAr)||'—')+(o.branch?' · '+term('branch',o.branch):''):'—';
+
+/* ---------- storage ---------- */
+let idb=null;const mem=new Map();
+const openDB=()=>new Promise(r=>{try{const q=indexedDB.open('hassan-organizer',1);
+ q.onupgradeneeded=()=>{q.result.createObjectStore('kv');q.result.createObjectStore('files')};
+ q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const tx=(st,mode,fn)=>new Promise((ok,no)=>{const x=idb.transaction(st,mode),q=fn(x.objectStore(st));
+ x.oncomplete=()=>ok(q.result);x.onerror=x.onabort=()=>no(x.error)});
+const dbGet=(s,k)=>idb?tx(s,'readonly',o=>o.get(k)):Promise.resolve(mem.get(s+k));
+const dbPut=(s,k,v)=>idb?tx(s,'readwrite',o=>o.put(v,k)):Promise.resolve(void mem.set(s+k,v));
+const dbDel=(s,k)=>idb?tx(s,'readwrite',o=>o.delete(k)):Promise.resolve(void mem.delete(s+k));
+const COLLS=['events','cases','reports','specs','ctasks','kids','creps','cappts'];
+const blank=()=>({v:1,settings:{workStart:'09:00',workEnd:'21:00',dur:60,travel:30,remind:30,price:'',cur:'EGP',speed:30,logo:''},custom:{},...Object.fromEntries(COLLS.map(c=>[c,[]]))});
+let S=blank();
+const save=async()=>{try{await dbPut('kv','data',S);return true}catch{toast(t('تعذر الحفظ: مساحة التخزين ممتلئة أو غير متاحة','Could not save: storage is full or unavailable'));return false}};
+const get=(c,id)=>S[c].find(x=>x.id===id);
+const money=n=>(Number(n)||0).toLocaleString('en-US')+' '+term('cur',S.settings.cur);
+/* team: Mery stays, numbered slots become Alaa and Shahd */
+function seedTeam(){if(S.settings.team2)return;S.settings.team2=1;
+ const has=n=>S.specs.find(s=>[s.nameEn,s.nameAr].some(x=>n.includes(norm(x).trim().split(/\s+/)[0]))),mk=['mery','ميري'];
+ const slots=S.specs.filter(s=>s!==has(mk)&&[s.nameEn,s.nameAr].some(x=>/\d\s*$/.test(norm(x))));
+ [['Mery','ميري',mk],['Alaa','آلاء',['alaa','الاء','علاء']],['Shahd','شهد',['shahd','شهد']]].forEach(([en,ar,k])=>{let s=has(k);
+  if(!s){s=en==='Mery'?null:slots.shift();if(!s){s={id:uid()};S.specs.push(s)}s.nameEn=en;s.nameAr=ar;s.spec='skills'}
+  s.spec=s.spec||'skills'})}
+
+/* ---------- schedule logic ---------- */
+const evS=e=>mins(e.start),evE=e=>evS(e)+Number(e.dur||0);
+const evTitle=e=>e.kind==='centre'?nm(get('kids',e.kidId)):e.kind==='appt'?(e.caseId?nm(get('cases',e.caseId)):e.title||'—'):term(e.kind,e.title);
+const range=e=>ft(evS(e))+' – '+ft(evE(e));
+function occurs(e,d){if((e.ex||[]).includes(d))return false;
+ if(e.kind!=='fixed'||!e.repeat||e.repeat==='none')return e.date===d;
+ if(d<e.date||(e.until&&d>e.until))return false;
+ if(e.repeat==='daily')return true;
+ const days=e.days?.length?e.days:[String(pd(e.date).getDay())];return days.includes(String(pd(d).getDay()))}
+const dayItems=d=>S.events.filter(e=>occurs(e,d)).sort((a,b)=>evS(a)-evS(b));
+const dayAppts=d=>dayItems(d).filter(e=>e.kind==='appt');
+const mineCentre=d=>S.cappts.filter(e=>e.date===d&&!e.specId&&e.status!=='cancelled').map(e=>({...e,kind:'centre'}));
+const busy=d=>[...dayItems(d).filter(e=>e.status!=='cancelled'),...mineCentre(d)];
+const lead=e=>e.kind==='appt'?Number(e.travel||0):0;
+function clash(a,b){if(evS(a)<evE(b)&&evS(b)<evE(a))return'time';if(evS(a)-lead(a)<evE(b)&&evS(b)-lead(b)<evE(a))return'travel';return''}
+function conflicts(d){const l=busy(d),o=[];for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const c=clash(l[i],l[j]);if(c)o.push([l[i],l[j],c])}return o}
+const clashTxt=([a,b,c])=>(c==='time'?t('تعارض: ','Conflict: '):t('وقت الانتقال لا يكفي: ','Not enough travel time: '))+evTitle(a)+' ('+range(a)+') / '+evTitle(b)+' ('+range(b)+')';
+function gaps(list){let p=mins(S.settings.workStart);const end=mins(S.settings.workEnd),o=[];
+ for(const[s,e]of list.map(x=>[evS(x)-lead(x),evE(x)]).sort((a,b)=>a[0]-b[0])){if(s>p)o.push([p,Math.min(s,end)]);p=Math.max(p,e);if(p>=end)break}
+ if(p<end)o.push([p,end]);return o.filter(g=>g[1]>g[0])}
+
+/* ---------- alerts ---------- */
+function alerts(){const T=today(),o=[],n=nowM();
+ for(let i=0;i<7;i++){const d=addD(T,i);conflicts(d).forEach(c=>o.push({bad:1,x:fdw(d)+': '+clashTxt(c),a:'goday',id:d}))}
+ [T,addD(T,1)].forEach(d=>dayItems(d).filter(e=>e.kind!=='fixed'&&e.status==='planned'&&(d>T||evS(e)>n)).forEach(e=>o.push({x:(d===T?t('اليوم','Today'):t('غدًا','Tomorrow'))+' '+ft(e.start)+': '+evTitle(e),a:'ev',id:e.id,d})));
+ S.cases.forEach(c=>{if(c.nextAssess&&c.nextAssess<=addD(T,14))o.push({bad:c.nextAssess<T,x:(c.nextAssess<T?t('فات موعد تقييم ','Assessment overdue: '):t('تقييم قادم: ','Assessment coming up: '))+nm(c)+' · '+fd(c.nextAssess),a:'case',id:c.id})});
+ S.reports.forEach(r=>{if(!r.sent&&r.due&&r.due<=addD(T,3))o.push({bad:r.due<T,x:t('تقرير لم يُرسل: ','Report not sent: ')+term('report',r.type)+' · '+nm(get('cases',r.caseId))+' · '+fd(r.due),a:'edit',id:'rep:'+r.id})});
+ queue().forEach(q=>o.push(q));return o}
+function queue(){const T=today(),L3=addD(T,3),o=[];
+ S.ctasks.forEach(k=>{if(!k.done&&k.due&&k.due<=L3)o.push({due:k.due,bad:k.due<T,x:nm(get('specs',k.specId))+': '+term('ctask',k.title)+' · '+fd(k.due),a:'edit',id:'ctask:'+k.id})});
+ S.creps.forEach(r=>{if(!r.sent&&r.due&&r.due<=L3)o.push({due:r.due,bad:r.due<T,x:nm(get('specs',r.specId))+': '+term('report',r.type)+' · '+nm(get('kids',r.kidId))+' · '+fd(r.due),a:'edit',id:'crep:'+r.id})});
+ return o.sort((a,b)=>a.due<b.due?-1:1)}
+const alertHTML=l=>l.map(a=>`<button class="item warn ${a.bad?'bad':''}"${A(a.a,a.id,`data-d="${a.d||''}"`)}>${esc(a.x)}</button>`).join('');
+const fired=new Set();
+function tick(){const T=today(),n=nowM();[...dayItems(T),...mineCentre(T)].forEach(e=>{if(e.kind==='fixed'||(e.status&&e.status!=='planned'))return;
+ const r=Number(e.remind??S.settings.remind),k=e.id+T+e.start,left=evS(e)-n;
+ if(r&&left>0&&left<=r&&!fired.has(k)){fired.add(k);const m=t(`بعد ${left} دقيقة: `,`In ${left} min: `)+evTitle(e);toast(m);
+  try{if(window.Notification&&Notification.permission==='granted')new Notification(m,{body:range(e)})}catch{}}});badge();refreshK()}
+
+/* ---------- UI state ---------- */
+const U={view:'day',tab:'day',date:today(),q:'',cq:'',rq:'',rsent:'',rfrom:'',rto:'',sc:'',sq:'',per:'month',from:today().slice(0,8)+'01',to:monthEnd(today().slice(0,7)),caseId:'',specId:'',cen:'appts',month:today().slice(0,7),cdate:today(),dur:null,travel:null,km:'',buf:0};
+const seg=(k,v,o)=>`<div class="seg">${o.map(([x,l])=>`<button class="${v===x?'on':''}"${A('set',x,`data-k="${k}"`)}>${l}</button>`).join('')}</div>`;
+const empty=x=>`<p class="card mute">${x}</p>`;
+const inp=(k,type,l,x='')=>`<div class="f grow"><label for="u_${k}">${l}</label><input id="u_${k}" type="${type}" data-u="${k}" value="${esc(U[k])}" ${x}></div>`;
+const sBox=(k,ph)=>`<input type="search" data-q="${k}" value="${esc(U[k])}" placeholder="${ph}" aria-label="${ph}">`;
+const badge=()=>{const b=$('#bdg');if(b){const n=alerts().length;b.textContent=n;b.hidden=!n}};
+const strip=(d,act,count)=>{const s=addD(d,-((pd(d).getDay()+1)%7));
+ return`<div class="strip">${[0,1,2,3,4,5,6].map(i=>{const x=addD(s,i),n=count(x);
+ return`<button class="${x===d?'on':''}"${A(act,x)} aria-label="${fdw(x)}: ${n} ${t('موعد','appointments')}"><small>${fd(x,{weekday:'short'})}</small><b>${pd(x).getDate()}</b><span>${n||'·'}</span></button>`}).join('')}</div>`};
+
+/* ---------- views ---------- */
+const V={};
+V.day=()=>{const n=(d,l)=>`<button class="btn"${A('goday',d)}>${l}</button>`,k=U.tab==='week'||U.tab==='day'?7:1;
+ return`<div class="stack">${seg('tab',U.tab,[['day',t('اليوم','Day')],['week',t('الأسبوع','Week')],['free',t('المتاح والسعة','Free & capacity')]])}
+ <div class="row"><div class="grow"><input type="date" data-u="date" value="${U.date}" aria-label="${t('التاريخ','Date')}"></div>${n(addD(U.date,-k),t('السابق','Prev'))}${n(today(),t('اليوم','Today'))}${n(addD(U.date,k),t('التالي','Next'))}</div>
+ ${{day:dayV,week:weekV,free:freeV}[U.tab]()}</div>`};
+function dayV(){const l=dayItems(U.date),all=l.map(e=>[evS(e)-lead(e),evE(e)]),ap=dayAppts(U.date);
+ const a=Math.floor(Math.max(0,Math.min(mins(S.settings.workStart),...all.map(x=>x[0])))/60)*60,b=Math.min(1440,Math.ceil(Math.max(mins(S.settings.workEnd),...all.map(x=>x[1]))/60)*60),P=1.25;
+ let hrs='';for(let m=a;m<b;m+=60)hrs+=`<div class="hr" style="top:${(m-a)*P}px">${ft(m).replace(':00','')}</div>`;
+ const lane=k=>`<div class="lane">${layout(l.filter(e=>e.kind===k).map(e=>({e,s:evS(e),z:evE(e)}))).map(({e,s,z,col,n})=>{const pos=`inset-inline-start:${col/n*100}%;width:calc(${100/n}% - 3px)`;
+  return(lead(e)?`<div class="trv" title="${t('انتقال','Travel')}" style="top:${(s-lead(e)-a)*P}px;height:${lead(e)*P}px;${pos}"></div>`:'')+
+  `<button class="ev k-${k} ${e.status||''}" style="top:${(s-a)*P}px;height:${Math.max(28,(z-s)*P-2)}px;${pos}"${A('ev',e.id,`data-d="${U.date}"`)}><b>${esc(evTitle(e))}</b>${ft(s)}${e.type?'<br>'+esc(term('session',e.type)):''}${e.status==='done'?' ✓':''}</button>`}).join('')}</div>`;
+ return strip(U.date,'goday',d=>dayAppts(d).filter(e=>e.status!=='cancelled').length)+`<h2>${fdw(U.date)}</h2>${conflicts(U.date).map(c=>`<div class="warn bad">${esc(clashTxt(c))}</div>`).join('')}
+ <div class="row"><button class="btn p"${A('new','appt')}>+ ${t('موعد','Appointment')}</button><button class="btn"${A('new','task')}>+ ${t('مهمة','Task')}</button><button class="btn"${A('new','fixed')}>+ ${t('التزام ثابت','Fixed block')}</button></div>
+ <h3>${t('مواعيد هذا اليوم','Appointments this day')} (${ap.length})</h3>${ap.map(e=>`<button class="item"${A('ev',e.id,`data-d="${U.date}"`)}><b>${range(e)} · ${esc(evTitle(e))}</b><p>${esc([term('session',e.type),term('place',e.place)].filter(Boolean).join(' · '))}</p><span class="tag ${e.status==='done'?'ok':''}">${term('status',e.status)}</span> ${payTag(e)}</button>`).join('')||empty(t('لا توجد مواعيد في هذا اليوم','No appointments this day'))}
+ <div><div class="lanes"><i></i><span class="k-fixed">${t('ثابت','Fixed')}</span><span class="k-appt">${t('مواعيد','Appointments')}</span><span class="k-task">${t('مهام','Tasks')}</span></div>
+ <div class="tl" style="height:${(b-a)*P}px">${hrs}<div></div>${lane('fixed')}${lane('appt')}${lane('task')}${U.date===today()&&nowM()>a&&nowM()<b?`<div class="now" style="top:${(nowM()-a)*P}px"></div>`:''}</div></div>
+ ${mineCentre(U.date).length?`<button class="item"${A('cday',U.date)}><b>${t('لديك في مركز كلمة هذا اليوم','At Kelma Centre this day')}: ${mineCentre(U.date).length}</b><p>${t('تُسجل منفصلة داخل قسم المركز','Recorded separately in the centre section')}</p></button>`:''}`}
+function layout(l){l.sort((a,b)=>a.s-b.s);let c=[],end=-1;const fl=()=>{const n=Math.max(...c.map(x=>x.col))+1;c.forEach(x=>x.n=n);c=[]};
+ for(const x of l){if(c.length&&x.s>=end){fl();end=-1}const u=c.filter(y=>y.z>x.s).map(y=>y.col);let i=0;while(u.includes(i))i++;x.col=i;c.push(x);end=Math.max(end,x.z)}if(c.length)fl();return l}
+function weekV(){const s=addD(U.date,-((pd(U.date).getDay()+1)%7));
+ return`<div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=addD(s,i),l=dayItems(d),c=conflicts(d).length;
+ return`<button class="item"${A('goday',d)}><b>${fd(d,{weekday:'long',day:'numeric',month:'short'})}</b> ${d===today()?`<span class="tag ok">${t('اليوم','Today')}</span>`:''} ${c?`<span class="tag bad">${t('تعارض','Conflict')} ${c}</span>`:''}${l.length?l.map(e=>`<div class="wk ${e.kind}">${ft(e.start)} · ${esc(evTitle(e))}</div>`).join(''):`<p>${t('لا يوجد شيء','Nothing scheduled')}</p>`}</button>`}).join('')}</div>`}
+function freeV(){const st=S.settings,dur=Math.max(5,Number(U.dur??st.dur)||60),km=Number(U.km)||0,tr=km?Math.round(km/(Number(st.speed)||30)*60):Math.max(0,Number(U.travel??st.travel)||0),buf=Math.max(0,Number(U.buf)||0);
+ const cnt=g=>g.reduce((n,[a,b])=>n+Math.max(0,Math.floor((b-a+buf)/(dur+tr+buf))),0),b=busy(U.date),free=gaps(b),max=cnt(gaps(b.filter(e=>e.kind==='fixed'||e.kind==='centre'))),left=cnt(free),done=b.filter(e=>e.kind==='appt').length;
+ const nf=(k,v,l)=>`<div class="f"><label for="u_${k}">${l}</label><input id="u_${k}" type="number" min="0" data-u="${k}" value="${v}"></div>`;
+ return`<h2>${fdw(U.date)}</h2><div class="card stack"><h3>${t('كم حالة يتسع لها اليوم؟','How many cases fit this day?')}</h3><div class="g2">${nf('dur',dur,t('مدة الجلسة (دقيقة)','Session length (min)'))}${nf('travel',tr,t('زمن الانتقال (دقيقة)','Travel time (min)'))}${nf('km',U.km,t('المسافة (كم)، اختياري','Distance (km), optional'))}${nf('buf',buf,t('راحة بين الحالات (دقيقة)','Break between cases (min)'))}</div>
+ ${km?`<p class="mute">${t(`الزمن محسوب من المسافة بسرعة ${st.speed} كم/س`,`Travel worked out from distance at ${st.speed} km/h`)}</p>`:''}
+ <div class="stats"><div><b>${max}</b><span>${t('أقصى عدد بعد الالتزامات الثابتة','Maximum around fixed blocks')}</span></div><div><b>${done}</b><span>${t('مواعيد محجوزة','Already booked')}</span></div><div><b>${left}</b><span>${t('حالات إضافية ممكنة','More cases possible')}</span></div></div></div>
+ <h3>${t('الأوقات المتاحة','Free slots')}</h3>${free.length?free.map(([a,z])=>{const ok=z-a>=dur+tr;return`<div class="card row sp"><span><b>${ft(a)} – ${ft(z)}</b><br><span class="mute">${z-a} ${t('دقيقة','min')}</span></span>${ok?`<button class="btn"${A('slot',hhmm(a+tr),`data-m="${dur}" data-t="${tr}"`)}>${t('احجز','Book')}</button>`:`<span class="tag">${t('لا يكفي لجلسة','Too short')}</span>`}</div>`}).join(''):empty(t('لا يوجد وقت متاح داخل ساعات العمل','No free time within working hours'))}`}
+
+V.cases=()=>U.caseId&&get('cases',U.caseId)?caseV(get('cases',U.caseId)):`<div class="stack"><div class="row sp"><h2>${t('الحالات','Cases')}</h2><button class="btn p"${A('new','case')}>+ ${t('حالة جديدة','New case')}</button></div>${sBox('cq',t('ابحث بالاسم أو الهاتف أو العنوان','Search by name, phone or address'))}<div class="stack" id="res">${RES.cases()}</div></div>`;
+const match=(q,txt)=>{const cl=s=>norm(s).split(/[\s,.:;،()\/|-]+/).filter(Boolean).map(w=>w.startsWith('ال')&&w.length>4?w.slice(2):w),W=cl(txt);return cl(q).every(k=>W.some(w=>w.startsWith(k)||(k.length>3&&w.includes(k))))};
+const caseTxt=c=>[c.nameAr,c.nameEn,c.parentAr,c.parentEn,c.address,c.phone,c.whatsapp,c.notes,both('need',c.need)].join(' ');
+const sess=id=>S.events.filter(e=>e.kind==='appt'&&(!id||e.caseId===id)).sort((a,b)=>(a.date+a.start<b.date+b.start?-1:1));
+const RES={};
+RES.cases=()=>{const l=S.cases.filter(c=>match(U.cq,caseTxt(c))).sort((a,b)=>nm(a).localeCompare(nm(b),lang));
+ return l.map(c=>{const u=sess(c.id).filter(e=>e.status==='done'&&!e.paid).length;return`<button class="item"${A('case',c.id)}><b>${esc(nm(c))}</b> ${u?`<span class="tag bad">${t('جلسات غير مدفوعة','Unpaid sessions')}: ${u}</span>`:''}<p>${esc([term('need',c.need),c.address].filter(Boolean).join(' · '))}</p></button>`}).join('')||empty(S.cases.length?t('لا نتائج','No matches'):t('أضف أول حالة لتبدأ','Add your first case to begin'))};
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const wa=n=>{let d=norm(n).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(/^01\d{9}$/.test(d))d='2'+d;return d};
+const contact=o=>{const map=safeUrl(o.mapUrl)||(o.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address):''),w=o.whatsapp||o.phone;
+ return(o.phone?`<a class="btn" href="tel:${esc(norm(o.phone).replace(/[^\d+]/g,''))}">${t('اتصال','Call')}</a>`:'')+(w?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wa(w)}">${t('واتساب','WhatsApp')}</a>`:'')+(map?`<a class="btn" target="_blank" rel="noopener" href="${esc(map)}">${t('الموقع','Location')}</a>`:'')};
+const totals=l=>{const x=l.filter(e=>e.status!=='cancelled'),p=x.filter(e=>e.paid),u=x.filter(e=>!e.paid),s=a=>a.reduce((n,e)=>n+(Number(e.price)||0),0);return{n:x.length,done:x.filter(e=>e.status==='done').length,p:p.length,ps:s(p),u:u.length,us:s(u)}};
+const statH=l=>{const z=totals(l);return`<div class="stats"><div><b>${z.n}</b><span>${t('جلسات','Sessions')} (${t('تمت','done')} ${z.done})</span></div><div><b>${money(z.ps)}</b><span>${t('مدفوع','Paid')}: ${z.p}</span></div><div><b>${money(z.us)}</b><span>${t('غير مدفوع','Unpaid')}: ${z.u}</span></div></div>`};
+const payTag=e=>e.paid?`<span class="tag ok">${t('مدفوع','Paid')} ${fd(e.paidDate)}</span>`:`<span class="tag bad">${t('غير مدفوع','Unpaid')}</span>`;
+const sessRow=(e,i)=>`<button class="item"${A('ev',e.id,`data-d="${e.date}"`)}><b>${i+1}. ${esc(evTitle(e))}</b><p>${fdw(e.date)} · ${range(e)}<br>${esc([term('session',e.type),term('place',e.place),money(e.price)].filter(Boolean).join(' · '))}</p><span class="tag ${e.status==='done'?'ok':''}">${term('status',e.status)}</span> ${payTag(e)}${e.notes?`<p dir="auto">${esc(e.notes)}</p>`:''}</button>`;
+const files=o=>(o.files||[]).map(f=>`<button class="btn"${A('file',f.id,`data-n="${esc(f.name)}"`)}>📎 <bdi>${esc(f.name)}</bdi></button>`).join('');
+const repRow=(r,k,who)=>`<div class="card"><div class="row sp"><b>${esc(term('report',r.type))} · ${esc(who)}</b><button class="btn"${A('edit',k+':'+r.id)}>${t('تعديل','Edit')}</button></div>${r.title?`<p dir="auto">${esc(r.title)}</p>`:''}<p class="mute">${t('التاريخ','Date')}: ${fd(r.date)}${r.due?` · ${t('الاستحقاق','Due')}: ${fd(r.due)}`:''}</p><p>${r.sent?`<span class="tag ok">${t('أُرسل','Sent')} ${fd(r.sentDate)}${r.to?' · '+esc(term('to',r.to)):''}</span>`:`<span class="tag ${r.due&&r.due<today()?'bad':''}">${t('لم يُرسل','Not sent')}</span>`}</p>${r.notes?`<p class="note" dir="auto">${esc(r.notes)}</p>`:''}<div class="row">${files(r)}</div></div>`;
+function caseV(c){const l=sess(c.id),r=S.reports.filter(x=>x.caseId===c.id).sort((a,b)=>a.date<b.date?1:-1),due=c.nextAssess&&c.nextAssess<=addD(today(),14),un=l.filter(e=>e.status==='done'&&!e.paid).length;
+ return`<div class="stack"><div class="row sp"><button class="btn"${A('case','')}>${t('كل الحالات','All cases')}</button><button class="btn"${A('edit','case:'+c.id)}>${t('تعديل','Edit')}</button></div>
+ <h2>${esc(nm(c))}</h2><p class="mute">${esc([term('need',c.need),c.parentAr||c.parentEn?t('ولي الأمر: ','Parent: ')+nm({nameAr:c.parentAr,nameEn:c.parentEn}):'',c.address].filter(Boolean).join(' · '))}</p><div class="row">${contact(c)}</div>
+ <div class="card"><p>${t('سعر الجلسة','Session price')}: <b>${money(c.price)}</b></p><p>${t('تاريخ التقييم','Assessment date')}: ${fd(c.assess)}</p><p>${t('التقييم القادم','Next assessment')}: ${fd(c.nextAssess)} ${due?`<span class="tag bad">${c.nextAssess<today()?t('متأخر','Overdue'):t('قريب','Soon')}</span>`:''}</p></div>
+ ${c.notes?`<p class="note" dir="auto">${esc(c.notes)}</p>`:''}${statH(l)}
+ <div class="row"><button class="btn p"${A('new','appt',`data-p="caseId" data-v="${esc(c.id)}"`)}>+ ${t('جلسة','Session')}</button>${un?`<button class="btn"${A('payall',c.id)}>${t('تسجيل دفع الجلسات التي تمت','Mark done sessions paid')} (${un})</button>`:''}<button class="btn"${A('casesess',c.id)}>${t('كل الجلسات بالفترة','Sessions by period')}</button></div>
+ <h3>${t('آخر الجلسات','Latest sessions')}</h3>${l.map(sessRow).slice(-5).reverse().join('')||empty(t('لا توجد جلسات بعد','No sessions yet'))}
+ <div class="row sp"><h3>${t('البرامج والتقارير','Programmes and reports')}</h3><button class="btn"${A('new','rep',`data-p="caseId" data-v="${esc(c.id)}"`)}>+ ${t('إضافة','Add')}</button></div>${r.map(x=>repRow(x,'rep',nm(c))).join('')||empty(t('لا توجد ملفات بعد','Nothing here yet'))}</div>`}
+
+function setPer(p){const T=today(),m=T.slice(0,7);U.per=p;if(p==='week'){U.from=addD(T,-((pd(T).getDay()+1)%7));U.to=addD(U.from,6)}
+ if(p==='month'){U.from=m+'-01';U.to=monthEnd(m)}if(p==='last'){U.to=addD(m+'-01',-1);U.from=U.to.slice(0,8)+'01'}if(p==='year'){U.from=T.slice(0,4)+'-01-01';U.to=T.slice(0,4)+'-12-31'}}
+const sessList=()=>sess(U.sc).filter(e=>(!U.from||e.date>=U.from)&&(!U.to||e.date<=U.to)&&match(U.sq,evTxt(e)));
+V.sess=()=>`<div class="stack"><h2>${t('جلسات طفل خلال فترة','Child sessions by period')}</h2>
+ <div class="g2"><div class="f"><label for="u_sc">${t('الطفل','Child')}</label><select id="u_sc" data-u="sc"><option value="">${t('كل الأطفال','All children')}</option>${S.cases.map(c=>`<option value="${esc(c.id)}" ${U.sc===c.id?'selected':''}>${esc(nm(c))}</option>`).join('')}</select></div>
+ <div class="f"><label for="u_per">${t('الفترة','Period')}</label><select id="u_per" data-u="per">${[['month',t('هذا الشهر','This month')],['last',t('الشهر الماضي','Last month')],['week',t('هذا الأسبوع','This week')],['year',t('هذه السنة','This year')],['custom',t('أخرى (حدد بنفسك)','Other (choose dates)')]].map(([k,l])=>`<option value="${k}" ${U.per===k?'selected':''}>${l}</option>`).join('')}</select></div>
+ ${inp('from','date',t('من','From'))}${inp('to','date',t('إلى','To'))}</div>${sBox('sq',t('اكتب اسم الطفل أو نوع الجلسة','Type a child name or session type'))}<div class="stack" id="res">${RES.sess()}</div></div>`;
+RES.sess=()=>{const l=sessList();return statH(l)+(l.length?exBtns('sess')+l.map(sessRow).join(''):empty(t('لا توجد جلسات في هذه الفترة','No sessions in this period')))};
+const exBtns=k=>`<div class="row">${[['xlsx','Excel'],['csv','CSV'],['txt',t('نص','Text')]].map(([x,l])=>`<button class="btn"${A('export',x,`data-k="${k}"`)}>${t('تصدير','Export')} ${l}</button>`).join('')}</div>`;
+
+V.reports=()=>`<div class="stack"><div class="row sp"><h2>${t('التقارير والبرامج النهائية','Final reports and programmes')}</h2><button class="btn p"${A('new','rep')}>+ ${t('إضافة','Add')}</button></div>
+ ${sBox('rq',t('ابحث باسم الطفل أو النوع أو المستلم','Search by child, type or recipient'))}<div class="g2">${inp('rfrom','date',t('من','From'))}${inp('rto','date',t('إلى','To'))}</div>${seg('rsent',U.rsent,[['',t('الكل','All')],['n',t('لم يُرسل','Not sent')],['y',t('أُرسل','Sent')]])}<div class="stack" id="res">${RES.reports()}</div></div>`;
+const repTxt=(r,k)=>[k?.nameAr,k?.nameEn,both('report',r.type),r.title,both('to',r.to),r.notes,r.date,(r.files||[]).map(f=>f.name).join(' '),r.sent?'أرسل sent':'لم يرسل unsent'].join(' ');
+RES.reports=()=>S.reports.filter(r=>(!U.rsent||(U.rsent==='y')===!!r.sent)&&(!U.rfrom||r.date>=U.rfrom)&&(!U.rto||r.date<=U.rto)&&match(U.rq,repTxt(r,get('cases',r.caseId)))).sort((a,b)=>a.date<b.date?1:-1).map(r=>repRow(r,'rep',nm(get('cases',r.caseId)))).join('')||empty(t('لا توجد تقارير مطابقة','No matching reports'));
+
+/* ---------- Kelma Centre ---------- */
+let logoUrl='';
+function kelmaNow(){const T=today(),n=nowM(),l=S.cappts.filter(e=>e.status!=='cancelled'&&(e.date<T||(e.date===T&&evE(e)<=n)));
+ return`<div class="stats" id="kNow"><div><b>${l.length}</b><span>${t('إجمالي الجلسات حتى الآن','Total sessions up to now')} · ${ft(n)}</span></div><div><b>${l.filter(e=>e.date.slice(0,7)===T.slice(0,7)).length}</b><span>${t('هذا الشهر حتى الآن','This month so far')}</span></div><div><b>${l.filter(e=>e.date===T).length}</b><span>${t('اليوم حتى الآن','Today so far')}</span></div></div>`}
+const refreshK=()=>{const e=$('#kNow');if(e)e.outerHTML=kelmaNow()};
+V.centre=()=>`<div class="stack"><div class="row"><button style="border:0;background:none;padding:0"${A('logo')} aria-label="${t('رفع شعار المركز','Upload centre logo')}">${logoUrl?`<img class="logo" src="${logoUrl}" alt="${t('شعار مركز كلمة','Kelma Centre logo')}">`:`<span class="logo">${t('ارفع الشعار','Upload logo')}</span>`}</button><div class="grow"><h2 style="color:var(--centre)">${t('مركز كلمة','Kelma Centre')}</h2><p class="mute">${t('OPT وخدمات اللغة','OPT &amp; Language Services')}</p></div></div>
+ ${kelmaNow()}${seg('cen',U.cen,[['appts',t('المواعيد','Appointments')],['team',t('الفريق','Team')],['queue',t('يحتاج انتباه','Attention')],['stmt',t('كشف الشهر','Statement')]])}${{queue:cQueue,team:cTeam,appts:cAppts,stmt:cStmt}[U.cen]()}</div>`;
+const cQueue=()=>alertHTML(queue())||empty(t('لا يوجد شيء متأخر أو مستحق خلال 3 أيام','Nothing overdue or due within 3 days'));
+function cTeam(){const s=get('specs',U.specId);if(s)return specV(s);
+ return`<button class="btn c"${A('new','spec')}>+ ${t('أخصائي','Specialist')}</button>`+(S.specs.map(s=>{const q=S.ctasks.filter(k=>k.specId===s.id&&!k.done).length;return`<button class="item"${A('spec',s.id)}><b>${esc(nm(s))}</b> ${s.branch?'':`<span class="tag bad">${t('اختر الفرع','Choose branch')}</span>`} <span class="tag">${esc(term('spec',s.spec))}</span><p>${t('أطفال','Children')}: ${S.kids.filter(k=>k.specId===s.id).length} · ${t('مهام مفتوحة','Open tasks')}: ${q}</p></button>`}).join('')||empty(t('أضف أعضاء فريق الإشراف','Add your supervision team')))}
+function specV(s){const p=`data-p="specId" data-v="${esc(s.id)}"`,h=(l,k)=>`<div class="row sp"><h3>${l}</h3><button class="btn"${A('new',k,p)}>+ ${t('إضافة','Add')}</button></div>`,T=today();
+ const ks=S.kids.filter(x=>x.specId===s.id),ts=S.ctasks.filter(x=>x.specId===s.id).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||((a.due||'9')<(b.due||'9')?-1:1)),rs=S.creps.filter(x=>x.specId===s.id).sort((a,b)=>a.date<b.date?1:-1),br=[...new Set([...Object.keys(LISTS.branch),...(s.branch?[s.branch]:[])])];
+ return`<div class="row sp"><button class="btn"${A('spec','')}>${t('كل الفريق','Whole team')}</button><button class="btn"${A('edit','spec:'+s.id)}>${t('تعديل','Edit')}</button></div><h2>${esc(nm(s))}</h2>
+ <div class="f"><label for="br">${t('الفرع','Branch')}</label><select id="br" data-br="${esc(s.id)}">${s.branch?'':opt('',t('اختر الفرع','Choose branch'),true)}${br.map(k=>opt(k,term('branch',k),k===s.branch)).join('')}</select></div>
+ <p><span class="tag">${esc(term('spec',s.spec))}</span></p><div class="row">${contact(s)}</div>${s.notes?`<p class="note" dir="auto">${esc(s.notes)}</p>`:''}
+ ${h(t('المهام','Tasks'),'ctask')}${ts.map(k=>`<div class="card row"><input type="checkbox" ${k.done?'checked':''}${A('tdone',k.id)} aria-label="${t('تمت','Done')}"><button class="grow" style="border:0;background:none;text-align:start"${A('edit','ctask:'+k.id)}><b>${esc(term('ctask',k.title))}</b><br><span class="mute">${fd(k.due)}</span></button>${!k.done&&k.due&&k.due<T?`<span class="tag bad">${t('متأخر','Overdue')}</span>`:''}</div>`).join('')||empty(t('لا توجد مهام','No tasks'))}
+ ${h(t('الأطفال المسندون','Assigned children'),'kid')}${ks.map(k=>`<button class="item"${A('edit','kid:'+k.id)}><b>${esc(nm(k))}</b><p>${esc(term('need',k.need))}</p></button>`).join('')||empty(t('لا يوجد أطفال','No children yet'))}
+ ${h(t('التقارير والبرامج','Reports and programmes'),'crep')}${rs.map(r=>repRow(r,'crep',nm(get('kids',r.kidId)))).join('')||empty(t('لا توجد تقارير','No reports yet'))}`}
+const byName=e=>e.specId?nm(get('specs',e.specId)):t('حسن إبراهيم','Hassan Ibrahim');
+function cAppts(){const l=S.cappts.filter(e=>e.date===U.cdate).sort((a,b)=>evS(a)-evS(b));
+ return strip(U.cdate,'cday',d=>S.cappts.filter(e=>e.date===d&&e.status!=='cancelled').length)+`<div class="row" style="align-items:flex-end">${inp('cdate','date',t('اليوم','Day'))}<button class="btn c"${A('new','cappt')}>+ ${t('موعد بالمركز','Centre appointment')}</button></div><h3>${fdw(U.cdate)} (${l.length})</h3>${l.map(e=>`<button class="item"${A('edit','cappt:'+e.id)}><b>${range(e)} · ${esc(nm(get('kids',e.kidId)))}</b><p>${esc([term('session',e.type),byName(e),money(e.price)].join(' · '))}</p><span class="tag ${e.status==='done'?'ok':''}">${term('status',e.status)}</span></button>`).join('')||empty(t('لا توجد مواعيد للمركز في هذا اليوم','No centre appointments this day'))}`}
+const stList=()=>S.cappts.filter(e=>e.date.startsWith(U.month)&&e.status!=='cancelled').sort((a,b)=>(a.date+a.start<b.date+b.start?-1:1));
+const sum=l=>l.reduce((n,e)=>n+(Number(e.price)||0),0);
+function cStmt(){const l=stList(),days=[...new Set(l.map(e=>e.date))];
+ return inp('month','month',t('الشهر','Month'))+`<div class="stats"><div><b>${l.length}</b><span>${t('جلسات','Sessions')}</span></div><div><b>${days.length}</b><span>${t('أيام عمل','Working days')}</span></div><div><b>${money(sum(l))}</b><span>${t('الإجمالي','Total')}</span></div></div>`+(l.length?exBtns('stmt')+days.map(d=>{const x=l.filter(e=>e.date===d);return`<div class="card"><div class="row sp"><h3>${fdw(d)}</h3><b>${money(sum(x))}</b></div><div class="scroll"><table><tr>${[t('الساعة','Hour'),t('الجلسة','Session'),t('النوع','Type'),t('المبلغ','Amount')].map(h=>`<th>${h}</th>`).join('')}</tr>${x.map(e=>`<tr><td>${ft(e.start)}</td><td>${esc(nm(get('kids',e.kidId)))}</td><td>${esc(term('session',e.type))}</td><td>${money(e.price)}</td></tr>`).join('')}</table></div></div>`}).join(''):empty(t('لا توجد جلسات في هذا الشهر','No sessions this month')))}
+
+/* ---------- search, alerts, settings ---------- */
+V.search=()=>`<div class="stack"><h2>${t('بحث شامل','Search everything')}</h2>${sBox('q',t('اسم، نوع جلسة، تاريخ، غير مدفوع…','Name, session type, date, unpaid…'))}<div class="stack" id="res">${RES.search()}</div></div>`;
+const evTxt=e=>{const c=get('cases',e.caseId);return[c?.nameAr,c?.nameEn,e.kind==='appt'?e.title:both(e.kind,e.title),both('session',e.type),both('place',e.place),both('status',e.status),e.date,e.start,e.notes,e.kind==='appt'?(e.paid?'مدفوع paid':'غير مدفوع unpaid'):'',{appt:'موعد appointment',fixed:'ثابت fixed',task:'مهمة task'}[e.kind]].join(' ')};
+RES.search=()=>{if(!U.q.trim())return empty(t('ابحث بالعربية أو الإنجليزية في كل الأقسام','Search in Arabic or English across every section'));const o=[],add=(g,x,s,txt,a,id,d='')=>match(U.q,txt)&&o.push([g,x,s,a,id,d]);
+ S.cases.forEach(c=>add(t('حالة','Case'),nm(c),term('need',c.need),caseTxt(c),'case',c.id));
+ [...S.events].sort((a,b)=>a.date<b.date?1:-1).forEach(e=>add({appt:t('موعد','Appointment'),fixed:t('ثابت','Fixed'),task:t('مهمة','Task')}[e.kind],evTitle(e),fd(e.date)+' · '+ft(e.start),evTxt(e),'ev',e.id,e.date));
+ S.reports.forEach(r=>{const k=get('cases',r.caseId);add(t('تقرير','Report'),term('report',r.type)+' · '+nm(k),fd(r.date),repTxt(r,k),'edit','rep:'+r.id)});
+ S.specs.forEach(s=>add(t('الفريق','Team'),nm(s),term('spec',s.spec),[s.nameAr,s.nameEn,both('spec',s.spec),both('branch',s.branch),s.phone,s.notes].join(' '),'spec',s.id));
+ S.kids.forEach(k=>add(t('طفل بالمركز','Centre child'),nm(k),nm(get('specs',k.specId)),[k.nameAr,k.nameEn,both('need',k.need),k.notes].join(' '),'edit','kid:'+k.id));
+ S.ctasks.forEach(k=>{const s=get('specs',k.specId);add(t('مهمة فريق','Team task'),term('ctask',k.title),nm(s)+' · '+fd(k.due),[both('ctask',k.title),s?.nameAr,s?.nameEn,k.notes].join(' '),'edit','ctask:'+k.id)});
+ S.creps.forEach(r=>{const k=get('kids',r.kidId),s=get('specs',r.specId);add(t('تقرير بالمركز','Centre report'),term('report',r.type)+' · '+nm(k),nm(s),repTxt(r,k)+' '+[s?.nameAr,s?.nameEn].join(' '),'edit','crep:'+r.id)});
+ S.cappts.forEach(e=>{const k=get('kids',e.kidId);add(t('موعد بالمركز','Centre appointment'),nm(k),fd(e.date)+' · '+ft(e.start),[k?.nameAr,k?.nameEn,both('session',e.type),e.date,e.notes,both('status',e.status)].join(' '),'edit','cappt:'+e.id)});
+ return o.slice(0,100).map(([g,x,s,a,id,d])=>`<button class="item"${A(a,id,`data-d="${d}"`)}><span class="tag">${g}</span> <b>${esc(x)}</b><p>${esc(s)}</p></button>`).join('')||empty(t('لا نتائج، جرّب جزءًا من الاسم','No results, try part of the name'))};
+V.alerts=()=>`<div class="stack"><h2>${t('التنبيهات','Alerts')}</h2><div class="row"><button class="btn"${A('notif')}>${t('تفعيل إشعارات الجهاز','Turn on device notifications')}</button><button class="btn"${A('icsout')}>${t('إرسال المواعيد لتقويم الهاتف','Export to phone calendar')}</button></div><p class="mute">${t('تنبيهات التطبيق تعمل وهو مفتوح. لتنبيهك وهو مغلق، صدّر المواعيد لتقويم الهاتف.','App alerts work while it is open. For alerts when it is closed, export to your phone calendar.')}</p>${alertHTML(alerts())||empty(t('لا توجد تنبيهات','No alerts'))}</div>`;
+V.more=()=>`<div class="stack"><h2>${t('الإعدادات والاستيراد','Settings and import')}</h2>
+ <div class="card stack"><h3>${t('الإعدادات الافتراضية','Defaults')}</h3><p class="mute">${ft(S.settings.workStart)} – ${ft(S.settings.workEnd)} · ${term('dur',S.settings.dur)}</p><div><button class="btn"${A('edit','settings:')}>${t('تعديل الإعدادات','Edit defaults')}</button></div></div>
+ <div class="card stack"><h3>${t('استيراد من تقويم جوجل أو ملف ICS','Import from Google Calendar or ICS')}</h3><p class="mute">${t('من تقويم جوجل على الكمبيوتر: الإعدادات ثم الاستيراد والتصدير ثم تصدير. فك ضغط الملف واختر ملف ICS هنا.','In Google Calendar on a computer: Settings, Import & export, Export. Unzip the download and choose the .ics file here.')}</p><div><button class="btn p"${A('icsin')}>${t('اختر ملف ICS','Choose ICS file')}</button></div></div>
+ <div class="card stack"><h3>${t('نسخة احتياطية','Backup')}</h3><p class="mute">${t('البيانات محفوظة على هذا المتصفح فقط وغير مشفرة. احفظ نسخة بانتظام في مكان آمن.','Data is kept only in this browser and is not encrypted. Save a backup regularly somewhere safe.')}</p><div class="row"><button class="btn"${A('backup')}>${t('حفظ نسخة','Save backup')}</button><button class="btn d"${A('restore')}>${t('استعادة نسخة','Restore backup')}</button></div></div></div>`;
+
+/* ---------- render ---------- */
+function render(){document.documentElement.lang=lang;document.documentElement.dir=t('rtl','ltr');
+ $('#top').innerHTML=`<b>${t('حسن إبراهيم','Hassan Ibrahim')}</b><button${A('go','search')}>${t('بحث','Search')}</button><button${A('go','alerts')} aria-label="${t('التنبيهات','Alerts')}">🔔<span class="badge" id="bdg" hidden></span></button><button${A('go','more')} aria-label="${t('الإعدادات','Settings')}">⚙</button><button${A('lang')}>${t('EN','ع')}</button>`;
+ $('#nav').innerHTML=[['day',t('المواعيد','Schedule')],['cases',t('الحالات','Cases')],['sess',t('الجلسات','Sessions')],['reports',t('التقارير','Reports')],['centre',t('مركز كلمة','Kelma')]].map(([k,l])=>`<button class="${U.view===k?'on':''}"${A('go',k)}>${l}</button>`).join('');
+ $('#main').innerHTML=V[U.view]();badge();
+ const w=$('#welcome');if(!w.hidden){const n=dayAppts(today()).filter(e=>e.status!=='cancelled').length;w.style.direction='';
+ w.innerHTML=`<button class="lg"${A('lang')}>${t('English','العربية')}</button><div class="in"><div class="steps" aria-hidden="true">${['#7d8ab5','#4f7df0','#f2b52e','#a77bd0','#38b48b'].map((c,i)=>`<i style="background:${c};height:${26+i*18}%;animation-delay:${i*.09}s"></i>`).join('')}</div><h1>${t('حسن إبراهيم','Hassan Ibrahim')}</h1><p class="role">${t('أخصائي نفسي، تنمية مهارات وصعوبات تعلم للأطفال ذوي الاحتياجات الخاصة','Psychologist, skills development and learning difficulties for children with special needs')}</p><p>${fdw(today())} · ${t('مواعيد اليوم','Appointments today')}: ${n}</p><button class="go"${A('enter')}>${t('افتح يومي','Open my day')}</button></div>`}}
+const go=v=>{U.view=v;render();scrollTo(0,0)};
+
+/* ---------- forms ---------- */
+const F=(k,ty,ar,en,x={})=>({k,ty,l:[ar,en],...x});
+const NOTES=F('notes','notes','ملاحظات (تبقى كما كُتبت)','Notes (kept as written)'),NAME=F('name','name','الاسم','Name',{req:1});
+const L=(k,list,ar,en,x={})=>F(k,'list',ar,en,{list,...x});
+const DATE=F('date','date','التاريخ','Date',{req:1}),START=F('start','time','البداية','Start',{req:1}),DUR=L('dur','dur','المدة','Duration',{req:1}),STAT=L('status','status','الحالة','Status',{req:1}),REM=L('remind','remind','التنبيه قبل','Alert before');
+const COPY=F('copies','number','تكرار أسبوعي: عدد الأسابيع','Repeat weekly: number of weeks',{isNew:1,min:1});
+const REP=[L('type','report','النوع','Type',{req:1}),F('title','text','عنوان (اختياري)','Title (optional)'),F('date','date','تاريخ التقرير','Report date',{req:1}),F('due','date','موعد التسليم','Due date'),F('sent','check','تم الإرسال','Sent'),F('sentDate','date','تاريخ الإرسال','Sending date'),L('to','to','المستلم','Recipient'),F('files','files','الملفات','Files'),NOTES];
+const SPEC=F('specId','ref','الأخصائي','Specialist',{c:'specs',req:1});
+const SCH={
+appt:[F('caseId','ref','الطفل','Child',{c:'cases',req:1}),DATE,START,DUR,L('type','session','نوع الجلسة','Session type',{req:1}),L('place','place','المكان','Place'),L('travel','travel','زمن الانتقال','Travel time'),F('km','number','المسافة (كم)','Distance (km)'),F('price','number','سعر الجلسة','Session price'),STAT,F('paid','check','مدفوع','Paid'),F('paidDate','date','تاريخ الدفع','Payment date'),REM,COPY,NOTES],
+task:[L('title','task','المهمة','Task',{req:1}),F('caseId','ref','خاصة بطفل (اختياري)','For a child (optional)',{c:'cases'}),DATE,START,DUR,STAT,REM,COPY,NOTES],
+fixed:[L('title','fixed','الالتزام','Block',{req:1}),DATE,START,DUR,L('repeat','repeat','التكرار','Repeat',{req:1}),F('until','date','حتى تاريخ (اختياري)','Until (optional)'),F('days','days','أيام الأسبوع','Days of the week'),NOTES],
+case:[NAME,L('need','need','الاحتياج','Need'),F('parent','name','ولي الأمر','Parent'),F('phone','tel','هاتف ولي الأمر','Parent phone'),F('whatsapp','tel','واتساب','WhatsApp'),F('address','text','العنوان','Address',{wide:1}),F('mapUrl','url','رابط الموقع','Location link',{wide:1}),L('travel','travel','زمن الانتقال','Travel time'),F('km','number','المسافة (كم)','Distance (km)'),F('price','number','سعر الجلسة','Session price'),F('assess','date','تاريخ التقييم','Assessment date'),F('nextAssess','date','التقييم القادم','Next assessment'),NOTES],
+rep:[F('caseId','ref','الطفل','Child',{c:'cases',req:1}),...REP],
+spec:[NAME,L('spec','spec','التخصص','Specialty',{req:1}),L('branch','branch','الفرع','Branch',{req:1}),F('phone','tel','الهاتف','Phone'),F('whatsapp','tel','واتساب','WhatsApp'),NOTES],
+ctask:[SPEC,L('title','ctask','المهمة','Task',{req:1}),F('due','date','موعد التسليم','Due date'),F('done','check','تمت','Done'),NOTES],
+kid:[NAME,SPEC,L('need','need','الاحتياج','Need'),NOTES],
+crep:[SPEC,F('kidId','ref','الطفل','Child',{c:'kids',req:1}),...REP],
+cappt:[F('kidId','ref','الطفل / الجلسة','Child / session',{c:'kids',req:1}),L('type','session','النوع','Type',{req:1}),DATE,START,DUR,F('specId','ref','يقدمها','Given by',{c:'specs',none:['حسن إبراهيم','Hassan Ibrahim']}),F('price','number','المبلغ','Amount'),STAT,NOTES],
+settings:[F('workStart','time','بداية يوم العمل','Working day starts',{req:1}),F('workEnd','time','نهاية يوم العمل','Working day ends',{req:1}),L('dur','dur','مدة الجلسة','Session length',{req:1}),L('travel','travel','زمن الانتقال','Travel time'),L('remind','remind','التنبيه قبل','Alert before'),F('price','number','السعر الافتراضي','Default price'),L('cur','cur','العملة','Currency',{req:1}),F('speed','number','متوسط السرعة (كم/س)','Average speed (km/h)',{min:1})]};
+const COLL={appt:'events',task:'events',fixed:'events',case:'cases',rep:'reports',spec:'specs',ctask:'ctasks',kid:'kids',crep:'creps',cappt:'cappts'};
+const TTL={appt:['موعد','Appointment'],task:['مهمة','Task'],fixed:['التزام ثابت','Fixed block'],case:['حالة','Case'],rep:['تقرير أو برنامج','Report or programme'],spec:['أخصائي','Specialist'],ctask:['مهمة للفريق','Team task'],kid:['طفل بالمركز','Centre child'],crep:['تقرير أو برنامج بالمركز','Centre report or programme'],cappt:['موعد بالمركز','Centre appointment'],settings:['الإعدادات','Defaults']};
+const DEF=k=>{const s=S.settings,b={date:U.date,start:s.workStart,dur:s.dur,status:'planned',remind:s.remind};return{appt:{...b,travel:s.travel,price:s.price,type:'skills',place:'home',copies:1},task:{...b,copies:1},fixed:{...b,repeat:'none',days:[]},rep:{date:today(),type:'final'},crep:{date:today(),type:'final'},cappt:{...b,date:U.cdate,type:'skills'},case:{price:s.price,travel:s.travel}}[k]||{}};
+const opt=(v,l,s)=>`<option value="${esc(v)}" ${s?'selected':''}>${esc(l)}</option>`,OTH=()=>t('أخرى (اكتب بنفسك)','Other (write yourself)');
+function fld(f,o){const id='f_'+f.k,v=o[f.k]??'',lb=`<label for="${id}">${esc(t(...f.l))}${f.req?' *':''}</label>`,w=(h,c='')=>`<div class="f ${c||(f.wide?'wide':'')}">${h}</div>`;
+ const oth=type=>`<input id="${id}_o" type="${type}" min="0" hidden aria-label="${OTH()}" placeholder="${t('اكتب هنا','Write here')}">`;
+ if(f.ty==='list'){const ks=[...new Set([...Object.keys(LISTS[f.list]),...(S.custom[f.list]||[]),...(v!==''?[String(v)]:[])])];if(NUM.includes(f.list))ks.sort((a,b)=>a-b);
+  return w(lb+`<select id="${id}" data-oth>${f.req&&v!==''?'':opt('','—',v==='')}${ks.map(k=>opt(k,term(f.list,k),k===String(v))).join('')}${CLOSED.includes(f.list)?'':opt('__o',OTH())}</select>`+oth(NUM.includes(f.list)?'number':'text'))}
+ if(f.ty==='ref')return w(lb+`<select id="${id}" data-oth>${opt('',f.none?t(...f.none):'—',!v)}${S[f.c].map(x=>opt(x.id,nm(x),x.id===v)).join('')}${opt('__o',OTH())}</select>`+oth('text'));
+ if(f.ty==='name')return['Ar','En'].map(x=>w(`<label for="${id+x}">${esc(t(...f.l))} (${x==='Ar'?t('عربي','Arabic'):t('إنجليزي','English')})${f.req?' *':''}</label><input id="${id+x}" data-nm="${id}" dir="${x==='Ar'?'rtl':'ltr'}" value="${esc(o[f.k+x])}">`)).join('');
+ if(f.ty==='check')return`<label class="row"><input id="${id}" type="checkbox" ${v?'checked':''}> ${t(...f.l)}</label>`;
+ if(f.ty==='notes')return w(lb+`<textarea id="${id}" rows="3" dir="auto">${esc(v)}</textarea>`,'wide');
+ if(f.ty==='days')return w(`<label>${t(...f.l)}</label><div class="row">${[6,0,1,2,3,4,5].map(d=>`<label class="row"><input type="checkbox" name="days" value="${d}" ${(o.days||[]).includes(String(d))?'checked':''}>${new Date(2023,0,1+d).toLocaleDateString(loc(),{weekday:'short'})}</label>`).join('')}</div>`,'wide');
+ if(f.ty==='files')return w(lb+(o.files||[]).map(x=>`<label class="row"><input type="checkbox" name="keep" value="${esc(x.id)}" checked> <bdi>${esc(x.name)}</bdi></label>`).join('')+`<input id="${id}" type="file" multiple>${o.files?.length?`<span class="mute">${t('أزل العلامة لحذف ملف','Untick a file to remove it')}</span>`:''}`,'wide');
+ return w(lb+`<input id="${id}" type="${f.ty}" ${f.ty==='number'?`min="${f.min||0}" step="any"`:''} ${['tel','url'].includes(f.ty)?'dir="ltr"':f.ty==='text'?'dir="auto"':''} value="${esc(v)}">`)}
+const dlg=$('#dlg'),sheet=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+let form=null;
+function edit(kind,id,def={}){const old=kind==='settings'?S.settings:id&&get(COLL[kind],id);if(id&&!old)return;const o=old?{...old}:{...DEF(kind),...def};
+ if(!old&&kind==='appt'&&o.caseId)fromCase(o,get('cases',o.caseId));const fs=SCH[kind].filter(f=>!f.isNew||!old);form={kind,o,old,fs};
+ sheet(`<form class="sh" id="frm" novalidate><h2>${old&&kind!=='settings'?t('تعديل','Edit')+': ':''}${t(...TTL[kind])}</h2><div class="g2">${fs.map(f=>fld(f,o)).join('')}</div><div class="warn bad" id="err" role="alert" hidden></div><div class="foot"><button class="btn p">${t('حفظ','Save')}</button><button type="button" class="btn"${A('close')}>${t('إلغاء','Cancel')}</button>${old&&kind!=='settings'?`<button type="button" class="btn d"${A('del',kind+':'+id)}>${t('حذف','Delete')}</button>`:''}</div></form>`)}
+function fromCase(o,c){if(c)['price','travel','km'].forEach(k=>{if(c[k]!==''&&c[k]!=null)o[k]=c[k]})}
+async function submit(){const{kind,old,fs}=form,o={...form.o},pend=[],drop=[],bad=m=>{const e=$('#err');e.textContent=m;e.hidden=false;e.scrollIntoView({block:'center'})};let add=[];
+ for(const f of fs){const el=$('#f_'+f.k);let v,ok=true;
+  if(f.ty==='name'){o[f.k+'Ar']=$('#f_'+f.k+'Ar').value.trim();o[f.k+'En']=$('#f_'+f.k+'En').value.trim();v=o[f.k+'Ar']||o[f.k+'En']}
+  else if(f.ty==='check')v=o[f.k]=el.checked;
+  else if(f.ty==='days')v=o.days=$$('[name=days]:checked',dlg).map(x=>x.value);
+  else if(f.ty==='files'){const keep=$$('[name=keep]:checked',dlg).map(x=>x.value);(o.files||[]).forEach(x=>{if(!keep.includes(x.id))drop.push(x.id)});o.files=(o.files||[]).filter(x=>keep.includes(x.id));add=[...el.files];v=1}
+  else{v=el.value.trim();if(v==='__o'){v=$('#f_'+f.k+'_o').value.trim();
+    if(!v){ok=false}else if(f.ty==='ref'){const n=v;pend.push(()=>{const x={id:uid(),...mkName(n)};if(f.c==='cases'){x.price=o.price||'';x.travel=o.travel||''}if(f.c==='kids')x.specId=o.specId||'';if(f.c==='specs')x.spec='';S[f.c].push(x);o[f.k]=x.id})}
+    else if(!LISTS[f.list][v]){const n=v;pend.push(()=>{if(!S.custom[f.list])S.custom[f.list]=[];const a=S.custom[f.list];if(!a.includes(n))a.push(n)})}}
+   if(NUM.includes(f.list)&&v!==''){v=Number(v);if(!Number.isFinite(v)||v<0||(f.list==='dur'&&v<1))ok=false}
+   if(f.ty==='number'&&v!==''&&!(Number(v)>=(f.min||0)))ok=false;
+   if(f.ty==='url'&&v&&!safeUrl(v))return bad(t('رابط الموقع يجب أن يبدأ بـ https://','The location link must start with https://'));
+   o[f.k]=v}
+  if(!ok||(f.req&&(v===''||v==null))){if(!(kind==='appt'&&f.k==='caseId'&&o.title))return bad(t('أكمل الحقل: ','Please complete: ')+t(...f.l))}}
+ if(kind==='settings'){if(mins(o.workEnd)<=mins(o.workStart))return bad(t('نهاية العمل يجب أن تكون بعد بدايته','The working day must end after it starts'));pend.forEach(f=>f());Object.assign(S.settings,o);U.dur=U.travel=null;await save();dlg.close();return render()}
+ if(o.start&&evE(o)>1440)return bad(t('الموعد يتجاوز منتصف الليل، قسّمه إلى موعدين','This runs past midnight, split it into two entries'));
+ if('paid'in o)o.paidDate=o.paid?o.paidDate||today():'';if('sent'in o){if(o.sent)o.sentDate=o.sentDate||today();else o.sentDate=''}
+ if(COLL[kind]==='events')o.kind=kind;o.id=old?.id||uid();const n=Math.min(52,Math.max(1,Math.floor(Number(o.copies)||1)));delete o.copies;
+ const c=[...Array(n).keys()].map(i=>i?{...o,id:uid(),date:addD(o.date,7*i),paid:false,paidDate:'',status:'planned'}:o);
+ if(o.start&&o.status!=='cancelled'&&!(kind==='cappt'&&o.specId)){const hits=[];c.forEach(x=>{const me=kind==='cappt'?{...x,kind:'centre'}:x;
+   const ds=kind==='fixed'?[...Array(28).keys()].map(i=>addD(x.date>today()?x.date:today(),i)).filter(d=>occurs(x,d)):[x.date];
+   ds.forEach(d=>busy(d).forEach(b=>{if(b.id!==x.id&&clash(me,b))hits.push(fd(d)+' · '+evTitle(b)+' ('+range(b)+')')}))});
+  if(hits.length&&!confirm(t('يوجد تعارض (شاملًا وقت الانتقال):\n','There is a conflict (travel time included):\n')+hits.slice(0,5).join('\n')+(hits.length>5?'\n…':'')+t('\n\nحفظ على أي حال؟','\n\nSave anyway?')))return}
+ try{for(const x of add){const id=uid();await dbPut('files',id,x);o.files.push({id,name:x.name})}}catch{return bad(t('تعذر حفظ الملف، المساحة لا تكفي','Could not store the file, not enough space'))}
+ pend.forEach(f=>f());const a=S[COLL[kind]];
+ if(old)a[a.findIndex(x=>x.id===old.id)]=o;else{c.forEach((x,i)=>{if(i)x.caseId=o.caseId});a.push(...c)}
+ const ok=await save();if(ok)for(const d of drop)await dbDel('files',d).catch(()=>{});
+ /* open the day the appointment is on */
+ if(COLL[kind]==='events'&&U.view==='day'){if(!occurs(o,U.date))U.date=o.date;U.tab='day'}
+ if(kind==='cappt'&&!old&&U.view==='centre'){U.cdate=o.date;U.cen='appts'}
+ dlg.close();render();if(ok)toast(t('تم الحفظ','Saved'))}
+async function del(kind,id){const c=COLL[kind],o=get(c,id);if(!o)return;let msg=t('حذف هذا العنصر نهائيًا؟','Delete this permanently?'),gone=[o];
+ if(kind==='spec'&&['kids','ctasks','creps','cappts'].some(k=>S[k].some(x=>x.specId===id)))return alert(t('لهذا الأخصائي أطفال أو مهام أو تقارير أو مواعيد. انقلها أو احذفها أولًا.','This specialist has children, tasks, reports or appointments. Reassign or delete them first.'));
+ if(kind==='kid'&&['creps','cappts'].some(k=>S[k].some(x=>x.kidId===id)))return alert(t('لهذا الطفل تقارير أو مواعيد. احذفها أولًا.','This child has reports or appointments. Delete them first.'));
+ if(kind==='case'){const e=S.events.filter(x=>x.caseId===id),r=S.reports.filter(x=>x.caseId===id);gone.push(...e,...r);msg=t(`سيُحذف أيضًا ${e.length} موعد/مهمة و${r.length} تقرير لهذه الحالة. متابعة؟`,`This also deletes ${e.length} appointments/tasks and ${r.length} reports for this case. Continue?`)}
+ if(!confirm(msg))return;const ids=new Set(gone.map(x=>x.id));new Set(['events','reports',c]).forEach(k=>S[k]=S[k].filter(x=>!ids.has(x.id)));
+ if(await save())for(const x of gone)for(const f of x.files||[])await dbDel('files',f.id).catch(()=>{});dlg.close();render();toast(t('تم الحذف','Deleted'))}
+function evSheet(id,d){const e=get('events',id);if(!e)return;d=d||e.date;const c=get('cases',e.caseId),b=(a,l,k='')=>`<button class="btn ${k}"${A(a,id,`data-d="${d}"`)}>${l}</button>`;
+ sheet(`<div class="sh"><div class="row sp"><h2>${esc(evTitle(e))}</h2><button class="btn"${A('close')}>${t('إغلاق','Close')}</button></div><p>${fdw(d)}<br><b>${range(e)}</b></p><p class="mute">${esc([term('session',e.type),term('place',e.place),e.travel?t('انتقال ','Travel ')+term('travel',e.travel):'',e.km?e.km+t(' كم',' km'):'',e.kind==='appt'?money(e.price):'',e.kind==='task'&&c?nm(c):''].filter(Boolean).join(' · '))}</p>
+ ${e.kind==='fixed'?'':`<p><span class="tag ${e.status==='done'?'ok':''}">${term('status',e.status)}</span> ${e.kind==='appt'?payTag(e):''}</p>`}${e.notes?`<p class="note" dir="auto">${esc(e.notes)}</p>`:''}
+ <div class="row">${e.kind!=='fixed'?b('done',e.status==='done'?t('إلغاء «تمت»','Mark not done'):t('تمت','Mark done'),'p'):''}${e.kind==='appt'?b('paid',e.paid?t('إلغاء الدفع','Mark unpaid'):t('تم الدفع اليوم','Paid today')):''}${c?contact(c)+`<button class="btn"${A('case',c.id)}>${t('ملف الحالة','Case file')}</button>`:''}</div>
+ <div class="foot"><button class="btn"${A('edit',e.kind+':'+id)}>${t('تعديل','Edit')}</button>${e.kind==='fixed'&&e.repeat!=='none'?b('skip',t('إلغاء هذا اليوم فقط','Skip this day only')):''}<button class="btn d"${A('del',e.kind+':'+id)}>${t('حذف','Delete')}</button></div></div>`)}
+
+/* ---------- export ---------- */
+function dl(name,data,type){const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return~c>>>0};
+const le=(...p)=>{const o=[];p.forEach(([n,v])=>{for(let i=0;i<n;i++)o.push(Math.floor(v/256**i)&255)});return new Uint8Array(o)};
+function zip(fs){const en=new TextEncoder(),out=[],cd=[];let off=0,cs=0;for(const[n,c]of fs){const nb=en.encode(n),d=en.encode(c),m=[[2,20],[2,2048],[2,0],[2,0],[2,33],[4,crc(d)],[4,d.length],[4,d.length],[2,nb.length],[2,0]];
+ const h=le([4,0x04034b50],...m),x=le([4,0x02014b50],[2,20],...m,[2,0],[2,0],[2,0],[4,0],[4,off]);out.push(h,nb,d);cd.push(x,nb);off+=h.length+nb.length+d.length;cs+=x.length+nb.length}
+ return new Blob([...out,...cd,le([4,0x06054b50],[2,0],[2,0],[2,fs.length],[2,fs.length],[4,cs],[4,off],[2,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlsx(rows){const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',P='http://schemas.openxmlformats.org/package/2006/';
+ const x=s=>esc(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,''),cell=(v,r,c)=>{const a=String.fromCharCode(65+c)+(r+1);return typeof v==='number'?`<c r="${a}"><v>${v}</v></c>`:`<c r="${a}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`};
+ return zip([['[Content_Types].xml',H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+ ['_rels/.rels',H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ['xl/workbook.xml',H+`<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="${t('كشف','Statement')}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+ ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+ ['xl/worksheets/sheet1.xml',H+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"${lang==='ar'?' rightToLeft="1"':''}/></sheetViews><cols><col min="1" max="10" width="20" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell(v,i,j)).join('')}</row>`).join('')}</sheetData></worksheet>`]])}
+function exportRows(k){const P=e=>Number(e.price)||0;
+ if(k==='stmt'){const l=stList(),r=[[t('مركز كلمة: كشف شهر ','Kelma Centre: statement for ')+U.month],[t('التاريخ','Date'),t('اليوم','Day'),t('الساعة','Hour'),t('الجلسة','Session'),t('النوع','Type'),t('المدة (دقيقة)','Duration (min)'),t('يقدمها','Given by'),t('المبلغ','Amount')]];
+  [...new Set(l.map(e=>e.date))].forEach(d=>{const x=l.filter(e=>e.date===d);x.forEach(e=>r.push([d,fd(d,{weekday:'long'}),ft(e.start),nm(get('kids',e.kidId)),term('session',e.type),Number(e.dur),byName(e),P(e)]));r.push([t('إجمالي اليوم','Day total'),'','',x.length,'','','',sum(x)])});r.push([t('إجمالي الشهر','Month total'),'','',l.length,'','',term('cur',S.settings.cur),sum(l)]);return r}
+ const l=sessList(),z=totals(l);return[['#',t('الطفل','Child'),t('التاريخ','Date'),t('الساعة','Hour'),t('النوع','Type'),t('الحالة','Status'),t('الدفع','Payment'),t('تاريخ الدفع','Payment date'),t('السعر','Price'),t('ملاحظات','Notes')],...l.map((e,i)=>[i+1,evTitle(e),e.date,ft(e.start),term('session',e.type),term('status',e.status),e.paid?t('مدفوع','Paid'):t('غير مدفوع','Unpaid'),e.paidDate||'',P(e),e.notes||'']),[t('الجلسات','Sessions'),z.n],[t('مدفوع','Paid'),z.p,z.ps],[t('غير مدفوع','Unpaid'),z.u,z.us]]}
+function doExport(x,k){const r=exportRows(k),n=k==='stmt'?'kelma-'+U.month:'sessions-'+(U.from||'start')+'-'+(U.to||'end');
+ if(x==='xlsx')return dl(n+'.xlsx',xlsx(r));if(x==='txt')return dl(n+'.txt','\ufeff'+r.map(l=>l.filter(v=>v!=='').join(' | ')).join('\r\n'),'text/plain;charset=utf-8');
+ dl(n+'.csv','\ufeff'+r.map(l=>l.map(v=>{let s=String(v);if(typeof v==='string'&&/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+
+/* ---------- calendar files ---------- */
+function tzDate(p,tz){const g=Date.UTC(...p),off=x=>{const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(x).map(i=>[i.type,i.value]));return Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute,q.second)-x};
+ const a=g-off(g);return new Date(g-off(a))}
+function icsD(v,tz){const m=v.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/);if(!m)return null;const p=[+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)];let d;
+ if(m[7]){d=new Date(Date.UTC(...p))}else if(tz&&m[4]){try{d=tzDate(p,tz)}catch{}}return{d:d||new Date(...p),all:!m[4]}}
+function parseICS(x){const out=[];let e=null,sub=0;for(const l of x.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n')){
+ if(l==='BEGIN:VEVENT'){e={ex:[]};sub=0;continue}if(l==='END:VEVENT'){if(e?.s)out.push(e);e=null;continue}if(!e)continue;if(l.startsWith('BEGIN:')){sub++;continue}if(l.startsWith('END:')){sub--;continue}if(sub)continue;
+ const m=l.match(/^([^:;]+)((?:;[^=;:]+=(?:"[^"]*"|[^:;]*))*):(.*)$/);if(!m)continue;const k=m[1].toUpperCase(),v=m[3],tz=(m[2].match(/TZID="?([^";:]+)/i)||[])[1],un=v.replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1');
+ if(k==='DTSTART')e.s=icsD(v,tz);if(k==='DTEND')e.e=icsD(v,tz);if(k==='DURATION'){const q=v.match(/(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?$/);e.len=(+(q[1]||0))*1440+(+(q[2]||0))*60+(+(q[3]||0))}
+ if(k==='SUMMARY')e.t=un;if(k==='DESCRIPTION')e.n=un.replace(/<[^>]+>/g,' ');if(k==='LOCATION')e.l=un;if(k==='UID')e.u=v;if(k==='RRULE')e.r=v;if(k==='STATUS')e.x=v==='CANCELLED';if(k==='RECURRENCE-ID')e.rid=icsD(v,tz);if(k==='EXDATE')v.split(',').forEach(d=>{const z=icsD(d,tz);if(z)e.ex.push(ymd(z.d))})}
+ out.filter(z=>z.rid).forEach(z=>out.filter(y=>y.u===z.u&&y.r).forEach(y=>y.ex.push(ymd(z.rid.d))));return out.filter(z=>!z.x)}
+function expand(e,from,to){const s0=ymd(e.s.d);if(!e.r)return s0>=from&&s0<=to?[s0]:[];const r=Object.fromEntries(e.r.split(';').map(x=>x.split('='))),iv=+r.INTERVAL||1,D=['SU','MO','TU','WE','TH','FR','SA'],raw=(r.BYDAY||'').split(',').filter(Boolean),by=raw.map(x=>D.indexOf(x.slice(-2))),b=pd(s0),un=r.UNTIL?ymd(icsD(r.UNTIL).d):'9999',mon=dnum(s0)-(b.getDay()+6)%7,o=[];let n=+r.COUNT||1e9;
+ for(let d=s0,i=0;i<9000&&d<=to&&d<=un&&n>0;i++,d=addD(d,1)){const x=pd(d),w=x.getDay();let ok=false;
+  if(r.FREQ==='DAILY')ok=i%iv===0&&(!by.length||by.includes(w));
+  if(r.FREQ==='WEEKLY')ok=Math.floor((dnum(d)-mon)/7)%iv===0&&(by.length?by:[b.getDay()]).includes(w);
+  if(r.FREQ==='MONTHLY'&&((x.getFullYear()-b.getFullYear())*12+x.getMonth()-b.getMonth())%iv===0){const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();ok=raw.length?raw.some(q=>{const k=parseInt(q)||+r.BYSETPOS||0;return D.indexOf(q.slice(-2))===w&&(!k||(k>0?Math.ceil(x.getDate()/7)===k:Math.ceil((last-x.getDate()+1)/7)===-k))}):(r.BYMONTHDAY?r.BYMONTHDAY.split(',').map(Number):[b.getDate()]).includes(x.getDate())}
+  if(r.FREQ==='YEARLY')ok=(x.getFullYear()-b.getFullYear())%iv===0&&x.getMonth()===b.getMonth()&&x.getDate()===b.getDate();
+  if(ok){n--;if(d>=from&&!e.ex.includes(d))o.push(d)}}return o}
+let imp=[];
+function preview(txt){const from=addD(today(),-30),to=addD(today(),180),have=new Set(S.events.map(e=>e.src).filter(Boolean));imp=[];
+ parseICS(txt).forEach(e=>{const sM=e.s.all?mins(S.settings.workStart):e.s.d.getHours()*60+e.s.d.getMinutes();let len=e.s.all?60:e.e?Math.round((e.e.d-e.s.d)/6e4):e.len||60;len=Math.max(5,Math.min(len,1440-sM));
+  expand(e,from,to).forEach(d=>{const src=(e.u||e.t||'')+'|'+d+'|'+hhmm(sM);if(!have.has(src)){have.add(src);imp.push({src,date:d,start:hhmm(sM),dur:len,title:e.t||t('بدون عنوان','Untitled'),notes:[e.l,e.n].filter(Boolean).join('\n')})}})});
+ imp.sort((a,b)=>(a.date+a.start<b.date+b.start?-1:1));const ks=['appt','fixed','task'];
+ sheet(`<div class="sh"><h2>${t('مراجعة الاستيراد','Review import')}</h2><p class="mute">${t('من آخر 30 يومًا حتى 6 أشهر قادمة. جديد: ','From the last 30 days to 6 months ahead. New: ')}${imp.length}</p>${imp.length?`<div class="f"><label for="impAll">${t('استيراد الكل كـ','Import all as')}</label><select id="impAll">${ks.map(k=>opt(k,t(...TTL[k]))).join('')}</select></div>`:''}${imp.map((e,i)=>`<div class="card row"><input type="checkbox" checked id="im${i}" aria-label="${esc(e.title)}"><div class="grow"><b dir="auto">${esc(e.title)}</b><br><span class="mute">${fd(e.date)} · ${range(e)}</span></div><div style="width:135px"><select id="ik${i}" class="ik" aria-label="${t('النوع','Type')}">${ks.map(k=>opt(k,t(...TTL[k]))).join('')}</select></div></div>`).join('')}<div class="foot">${imp.length?`<button class="btn p"${A('doimp')}>${t('استيراد المحدد','Import selected')}</button>`:''}<button class="btn"${A('close')}>${t('إغلاق','Close')}</button></div></div>`)}
+function icsOut(){const T=today(),z=(d,m)=>{const x=pd(d);x.setMinutes(m);return x.toISOString().replace(/[-:]|\.\d{3}/g,'')},q=s=>String(s).replace(/([\\,;])/g,'\\$1').replace(/\n/g,'\\n'),l=S.events.filter(e=>e.kind!=='fixed'&&e.status==='planned'&&e.date>=T);
+ if(!l.length)return toast(t('لا توجد مواعيد قادمة','No upcoming appointments'));
+ dl('hassan-schedule.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hassan Ibrahim//Organizer//EN',...l.flatMap(e=>['BEGIN:VEVENT','UID:'+e.id+'@hassan-organizer','DTSTAMP:'+z(T,nowM()),'DTSTART:'+z(e.date,evS(e)),'DTEND:'+z(e.date,evE(e)),'SUMMARY:'+q(evTitle(e)),...(Number(e.remind)?['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(evTitle(e)),'TRIGGER:-PT'+Number(e.remind)+'M','END:VALARM']:[]),'END:VEVENT']),'END:VCALENDAR'].join('\r\n'),'text/calendar;charset=utf-8')}
+
+/* ---------- backup, files, logo ---------- */
+const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
+const fileIds=s=>[...['reports','creps'].flatMap(c=>s[c].flatMap(r=>(r.files||[]).map(f=>f.id))),s.settings.logo].filter(Boolean);
+async function backup(){const f={};for(const id of fileIds(S)){const b=await dbGet('files',id);if(b)f[id]=await b64(b)}dl('hassan-backup-'+today()+'.json',JSON.stringify({app:'hassan-organizer',data:S,files:f}),'application/json')}
+function unb64(u){const[h,d]=u.split(','),s=atob(d);return new Blob([Uint8Array.from(s,c=>c.charCodeAt(0))],{type:(h.match(/^data:([^;]*)/)||[])[1]||''})}
+async function restore(file){try{const j=JSON.parse(await file.text());if(j.app!=='hassan-organizer'||!COLLS.every(c=>Array.isArray(j.data?.[c])))throw 0;if(!confirm(t('ستُستبدل كل البيانات الحالية بالنسخة. متابعة؟','This replaces all current data with the backup. Continue?')))return;
+ const old=fileIds(S);for(const[k,v]of Object.entries(j.files||{}))await dbPut('files',k,unb64(v));const b=blank();S={...b,...j.data,settings:{...b.settings,...j.data.settings}};seedTeam();if(await save()){const now=new Set(fileIds(S));for(const i of old)if(!now.has(i))await dbDel('files',i)}await loadLogo();render();toast(t('تمت الاستعادة','Backup restored'))}catch{toast(t('هذا الملف ليس نسخة احتياطية صالحة','This is not a valid backup file'))}}
+async function loadLogo(){if(logoUrl)URL.revokeObjectURL(logoUrl);logoUrl='';if(S.settings.logo){const b=await dbGet('files',S.settings.logo).catch(()=>null);if(b)logoUrl=URL.createObjectURL(b)}}
+function pick(accept,fn){const p=$('#pick');p.value='';p.accept=accept;p.onchange=()=>p.files[0]&&fn(p.files[0]);p.click()}
+
+/* ---------- actions ---------- */
+const ACT={
+enter(){$('#welcome').hidden=true;render()},
+lang(){lang=t('en','ar');try{localStorage.setItem('hi-lang',lang)}catch{}render()},
+go(v){if(v==='cases')U.caseId='';if(v==='centre')U.specId='';go(v)},
+set(v,e){U[e.dataset.k]=v;if(e.dataset.k==='cen')U.specId='';render()},
+goday(d,e){U.date=d;if(U.view!=='day'||e?.closest('.week'))U.tab='day';go('day')},
+new(k,e){edit(k,null,e.dataset.p?{[e.dataset.p]:e.dataset.v}:{})},
+slot(s,e){edit('appt',null,{start:s,dur:+e.dataset.m,travel:+e.dataset.t})},
+edit(x){const i=x.indexOf(':');edit(x.slice(0,i),x.slice(i+1))},
+del(x){const i=x.indexOf(':');return del(x.slice(0,i),x.slice(i+1))},
+ev(id,e){evSheet(id,e.dataset.d)},
+close(){dlg.close()},
+case(id){if(dlg.open)dlg.close();U.caseId=id;go('cases')},
+spec(id){U.cen='team';U.specId=id;go('centre')},
+cday(d){U.cdate=d;U.cen='appts';go('centre')},
+casesess(id){U.sc=id;U.sq='';go('sess')},
+async done(id,el){const e=get('events',id);e.status=e.status==='done'?'planned':'done';await save();render();evSheet(id,el.dataset.d)},
+async paid(id,el){const e=get('events',id);e.paid=!e.paid;e.paidDate=e.paid?today():'';await save();render();evSheet(id,el.dataset.d)},
+async skip(id,el){const e=get('events',id);e.ex=[...(e.ex||[]),el.dataset.d];await save();dlg.close();render()},
+async tdone(id){const k=get('ctasks',id);k.done=!k.done;await save();render()},
+async payall(id){const l=sess(id).filter(e=>e.status==='done'&&!e.paid);if(!confirm(t(`تسجيل ${l.length} جلسة كمدفوعة بتاريخ اليوم؟`,`Mark ${l.length} sessions as paid today?`)))return;l.forEach(e=>{e.paid=true;e.paidDate=today()});await save();render()},
+async file(id,e){const b=await dbGet('files',id);if(b)dl(e.dataset.n,b);else toast(t('الملف غير موجود','File not found'))},
+export(x,e){doExport(x,e.dataset.k)},
+logo(){pick('image/*',async f=>{const id=uid(),old=S.settings.logo;try{await dbPut('files',id,f)}catch{return toast(t('تعذر حفظ الشعار','Could not store the logo'))}S.settings.logo=id;if(await save()&&old)await dbDel('files',old);await loadLogo();render()})},
+icsin(){pick('.ics,text/calendar',async f=>preview(await f.text()))},
+icsout(){icsOut()},
+backup(){backup()},
+restore(){pick('.json,application/json',restore)},
+async doimp(){const l=imp.map((e,i)=>({e,on:$('#im'+i).checked,k:$('#ik'+i).value})).filter(x=>x.on);l.forEach(({e,k})=>S.events.push({...DEF(k),...e,kind:k,id:uid(),...(k==='appt'?{travel:0,place:''}:{})}));S.events.forEach(e=>{delete e.copies});await save();dlg.close();
+ const n=l.map(x=>x.e.date).sort();if(n.length){U.date=n.find(d=>d>=today())||n[n.length-1];U.tab='day'}go('day');toast(t('تم الاستيراد: ','Imported: ')+l.length)},
+async notif(){if(!window.Notification)return toast(t('هذا المتصفح لا يدعم الإشعارات','This browser does not support notifications'));const p=await Notification.requestPermission();toast(p==='granted'?t('تم التفعيل','Notifications are on'):t('لم يُسمح بالإشعارات من المتصفح','The browser did not allow notifications'))}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a](b.dataset.id,b)});
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='frm'||form.busy)return;const f=form;f.busy=true;try{await submit()}finally{f.busy=false}});
+document.addEventListener('input',e=>{const k=e.target.dataset.q;if(k){U[k]=e.target.value;$('#res').innerHTML=RES[U.view]()}});
+document.addEventListener('change',async e=>{const x=e.target,k=x.dataset.u;
+ if(x.dataset.br){if(x.value){get('specs',x.dataset.br).branch=x.value;await save();render()}return}
+ if(k){if(!x.value&&['date','cdate','month'].includes(k))return render();U[k]=x.value;if(k==='per')setPer(x.value);if(k==='from'||k==='to')U.per='custom';if(k==='travel')U.km='';return render()}
+ if('oth'in x.dataset){const o=$('#'+x.id+'_o');o.hidden=x.value!=='__o';if(!o.hidden)o.focus();
+  if(x.id==='f_caseId'&&form.kind==='appt'){const c=get('cases',x.value),v={};fromCase(v,c);Object.entries(v).forEach(([a,b])=>{const f=$('#f_'+a);if(f.tagName==='SELECT'&&![...f.options].some(i=>i.value===String(b)))f.add(new Option(term('travel',b),b),0);f.value=b})}}
+ if(x.dataset.nm){const ar=x.id.endsWith('Ar'),o=$('#'+x.dataset.nm+(ar?'En':'Ar'));if(x.value.trim()&&(!o.value||o.dataset.auto)){o.value=ar?toEn(x.value):toAr(x.value);o.dataset.auto=1}delete x.dataset.auto}
+ if(x.id==='impAll')$$('.ik').forEach(s=>{s.value=x.value})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+(async()=>{idb=await openDB();try{const d=await dbGet('kv','data');if(d){const b=blank();S={...b,...d,settings:{...b.settings,...d.settings}}}}catch{}
+ seedTeam();await loadLogo();render();if(!idb)toast(t('التخزين غير متاح هنا، لن تُحفظ البيانات بعد الإغلاق','Storage is unavailable here, data will be lost on closing'));
+ try{navigator.storage?.persist?.()}catch{}tick();setInterval(tick,15000)})();
+</script>
+</body>
+</html>
