@@ -567,5 +567,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
  seedTeam();await loadLogo();render();if(!idb)toast(t('التخزين غير متاح هنا، لن تُحفظ البيانات بعد الإغلاق','Storage is unavailable here, data will be lost on closing'));
  try{navigator.storage?.persist?.()}catch{}tick();setInterval(tick,15000)})();
 </script>
+<script src="extra.js"></script>
 </body>
 </html>
