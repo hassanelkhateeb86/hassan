@@ -1,0 +1,16 @@
+{
+  "name": "مواعيد حسن إبراهيم",
+  "short_name": "مواعيد حسن",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/hassan/",
+  "start_url": "/hassan/",
+  "scope": "/hassan/",
+  "display": "standalone",
+  "background_color": "#1b2a63",
+  "theme_color": "#1b2a63",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
